@@ -1,6 +1,7 @@
 import { useAppContext } from "@/context/AppContext"
 import { useChatRoom } from "@/context/ChatContext"
 import { SyntheticEvent, useEffect, useRef } from "react"
+import { LuMegaphone } from "react-icons/lu"
 
 function ChatList() {
     const {
@@ -18,7 +19,6 @@ function ChatList() {
         setLastScrollHeight(container.scrollTop)
     }
 
-    // Scroll to bottom when messages change
     useEffect(() => {
         if (!messagesContainerRef.current) return
         messagesContainerRef.current.scrollTop =
@@ -39,11 +39,38 @@ function ChatList() {
             ref={messagesContainerRef}
             onScroll={handleScroll}
         >
-            {/* Chat messages */}
             {messages.map((message, index) => {
+                if (message.system) {
+                    return (
+                        <div
+                            key={message.id || index}
+                            className="mb-2 flex w-full items-start gap-2 rounded-md border border-primary bg-dark px-3 py-2 text-primary"
+                            role="status"
+                        >
+                            <LuMegaphone size={18} className="mt-0.5 shrink-0" />
+                            <div className="flex-1 break-words">
+                                <div className="flex justify-between text-xs">
+                                    <span className="font-semibold uppercase tracking-wide">
+                                        Announcement
+                                        {message.username
+                                            ? ` · ${message.username}`
+                                            : ""}
+                                    </span>
+                                    <span className="text-white/60">
+                                        {message.timestamp}
+                                    </span>
+                                </div>
+                                <p className="py-1 font-semibold text-white">
+                                    {message.message}
+                                </p>
+                            </div>
+                        </div>
+                    )
+                }
+
                 return (
                     <div
-                        key={index}
+                        key={message.id || index}
                         className={
                             "mb-2 w-[80%] self-end break-words rounded-md bg-dark px-3 py-2" +
                             (message.username === currentUser.username

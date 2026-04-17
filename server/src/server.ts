@@ -210,6 +210,40 @@ io.on("connection", (socket) => {
 			.emit(SocketEvent.RECEIVE_MESSAGE, { message })
 	})
 
+	socket.on(SocketEvent.BROADCAST_MESSAGE, ({ message }) => {
+		const sender = getUserBySocketId(socket.id)
+		if (!sender) return
+
+		const roomUsers = getUsersInRoom(sender.roomId)
+		const admin = roomUsers[0]
+		if (!admin || admin.socketId !== socket.id) {
+			io.to(socket.id).emit(SocketEvent.RECEIVE_BROADCAST, {
+				message: {
+					id: `err-${Date.now()}`,
+					message: "Only the room admin can send broadcasts.",
+					username: "system",
+					timestamp: new Date().toISOString(),
+					system: true,
+				},
+			})
+			return
+		}
+
+		const text = typeof message?.message === "string" ? message.message.trim() : ""
+		if (!text || text.length > 500) return
+
+		const payload = {
+			id: message?.id || `bc-${Date.now()}`,
+			message: text,
+			username: sender.username,
+			timestamp: message?.timestamp || new Date().toISOString(),
+			system: true,
+		}
+
+		console.log(`[broadcast] room=${sender.roomId} from=${sender.username}: ${text}`)
+		io.to(sender.roomId).emit(SocketEvent.RECEIVE_BROADCAST, { message: payload })
+	})
+
 	// Handle cursor position and selection
 	socket.on(SocketEvent.TYPING_START, ({ cursorPosition, selectionStart, selectionEnd }) => {
 		userSocketMap = userSocketMap.map((user) => {

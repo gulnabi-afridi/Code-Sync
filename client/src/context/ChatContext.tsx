@@ -26,15 +26,17 @@ function ChatContextProvider({ children }: { children: ReactNode }) {
     const [lastScrollHeight, setLastScrollHeight] = useState<number>(0)
 
     useEffect(() => {
-        socket.on(
-            SocketEvent.RECEIVE_MESSAGE,
-            ({ message }: { message: ChatMessage }) => {
-                setMessages((messages) => [...messages, message])
-                setIsNewMessage(true)
-            },
-        )
+        const handleIncoming = ({ message }: { message: ChatMessage }) => {
+            setMessages((messages) => [...messages, message])
+            setIsNewMessage(true)
+        }
+
+        socket.on(SocketEvent.RECEIVE_MESSAGE, handleIncoming)
+        socket.on(SocketEvent.RECEIVE_BROADCAST, handleIncoming)
+
         return () => {
-            socket.off(SocketEvent.RECEIVE_MESSAGE)
+            socket.off(SocketEvent.RECEIVE_MESSAGE, handleIncoming)
+            socket.off(SocketEvent.RECEIVE_BROADCAST, handleIncoming)
         }
     }, [socket])
 

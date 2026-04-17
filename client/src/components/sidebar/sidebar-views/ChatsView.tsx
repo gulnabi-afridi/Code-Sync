@@ -1,9 +1,15 @@
+import BroadcastComposer from "@/components/chats/BroadcastComposer"
 import ChatInput from "@/components/chats/ChatInput"
 import ChatList from "@/components/chats/ChatList"
+import { useAppContext } from "@/context/AppContext"
 import useResponsive from "@/hooks/useResponsive"
 
 const ChatsView = () => {
     const { viewHeight } = useResponsive()
+    const { users, currentUser } = useAppContext()
+
+    const isAdmin =
+        users.length > 0 && users[0].username === currentUser.username
 
     return (
         <div
@@ -11,9 +17,8 @@ const ChatsView = () => {
             style={{ height: viewHeight }}
         >
             <h1 className="view-title">Group Chat</h1>
-            {/* Chat list */}
             <ChatList />
-            {/* Chat input */}
+            {isAdmin && <BroadcastComposer />}
             <ChatInput />
         </div>
     )

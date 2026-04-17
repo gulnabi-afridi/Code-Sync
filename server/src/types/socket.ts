@@ -20,6 +20,8 @@ enum SocketEvent {
 	USER_ONLINE = "online",
 	SEND_MESSAGE = "send-message",
 	RECEIVE_MESSAGE = "receive-message",
+	BROADCAST_MESSAGE = "broadcast-message",
+	RECEIVE_BROADCAST = "receive-broadcast",
 	TYPING_START = "typing-start",
 	TYPING_PAUSE = "typing-pause",
 	CURSOR_MOVE = "cursor-move",

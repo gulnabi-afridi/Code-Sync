@@ -3,7 +3,10 @@ interface ChatMessage {
     message: string
     username: string
     timestamp: string
+    system?: boolean
 }
+
+const MAX_BROADCAST_LENGTH = 500
 
 interface ChatContext {
     messages: ChatMessage[]
@@ -16,4 +19,4 @@ interface ChatContext {
     setLastScrollHeight: (lastScrollHeight: number) => void
 }
 
-export { ChatContext, ChatMessage }
+export { ChatContext, ChatMessage, MAX_BROADCAST_LENGTH }
